@@ -1,0 +1,18 @@
+---
+interface Props { method: string; path: string; example?: string; note?: string; }
+const { method, path, example, note } = Astro.props;
+const color: Record<string, string> = {
+  GET: "method-get", POST: "method-post", PATCH: "method-patch", DELETE: "method-delete",
+};
+---
+<div class="api-card">
+  <div class="api-head">
+    <span class={`method-chip ${color[method] ?? "method-get"}`}>{method}</span>
+    <code>{path}</code>
+  </div>
+  <div class="api-body">
+    <slot />
+    {note && <p class="api-note" set:html={note} />}
+    {example && <pre><code>{example}</code></pre>}
+  </div>
+</div>

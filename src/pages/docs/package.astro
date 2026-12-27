@@ -1,0 +1,162 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const sections = [
+  { id: "overview", label: "Overview", icon: "bi-box-seam" },
+  { id: "sdk", label: "JavaScript SDK (npm)", icon: "bi-braces" },
+  { id: "plugin", label: "Minecraft plugin (JitPack)", icon: "bi-plug" },
+  { id: "source", label: "Source & releases", icon: "bi-github" },
+];
+
+const sdkInstall = `npm install banora-sdk`;
+
+const sdkUsage = `import { BanoraClient } from "banora-sdk";
+
+const client = new BanoraClient({
+  baseUrl: "https://api-bonora.securityx.sbs",
+  apiKey: process.env.BANORA_API_KEY!, // server-side only
+});
+
+// Check a Minecraft player (UUID)
+const status = await client.lookup("minecraft", "069a79f4-44e9-4726-a5be-fca90e38aaf5");
+console.log(status.banned, status.blacklisted, status.records);
+
+// Submit a report from your backend
+await client.submitReport({
+  subjectType: "minecraft",
+  subjectId: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
+  reason: "griefing",
+  details: "Destroyed spawn (with evidence attached in your system)",
+});`;
+
+const gradleKts = `repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    // Pin a release tag (recommended)
+    compileOnly("com.github.ub01root:BANORA-Plugin:v0.1.3")
+}`;
+
+const gradleGroovy = `repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'com.github.ub01root:BANORA-Plugin:v0.1.3'
+}`;
+
+const mavenXml = `<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.ub01root</groupId>
+        <artifactId>BANORA-Plugin</artifactId>
+        <version>v0.1.3</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>`;
+---
+<DocsLayout
+  title="Packages"
+  description="Official BANORA packages: the JavaScript/TypeScript SDK on npm and the Minecraft plugin on JitPack."
+  sections={sections}
+>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+    <span class="icon-box" style="width:46px;height:46px;font-size:22px"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+    <h1 style="margin:0;font-size:34px">Packages</h1>
+  </div>
+  <p style="font-size:16px;max-width:720px">Official BANORA integrations. Use the SDK for bots/backends, and the Minecraft plugin (via JitPack) to check players on your server.</p>
+
+  <section id="overview">
+    <h2><span class="icon-box"><i class="bi bi-box-seam" aria-hidden="true"></i></span>Overview</h2>
+    <div class="docs-grid">
+      <div>
+        <p class="k"><i class="bi bi-braces" aria-hidden="true"></i> npm</p>
+        <p class="v"><code>banora-sdk</code></p>
+        <p>JavaScript/TypeScript client for the BANORA API. For Node backends and bots.</p>
+      </div>
+      <div>
+        <p class="k"><i class="bi bi-box" aria-hidden="true"></i> JitPack / Maven</p>
+        <p class="v"><code>com.github.ub01root:BANORA-Plugin</code></p>
+        <p>Minecraft server plugin (Paper/Spigot API). Resolves through JitPack.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sdk">
+    <h2><span class="icon-box"><i class="bi bi-braces" aria-hidden="true"></i></span>JavaScript SDK (npm)</h2>
+    <p>The official SDK wraps the BANORA REST API with typed methods. It is meant for <strong style="color:var(--text)">server-side</strong> use (keep your API key off the client).</p>
+
+    <p style="margin-top:14px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.1em">Install</p>
+    <pre><code>{sdkInstall}</code></pre>
+
+    <p style="margin-top:16px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.1em">Usage</p>
+    <pre><code>{sdkUsage}</code></pre>
+
+    <div class="callout red" style="margin-top:16px"><i class="bi bi-exclamation-octagon" style="color:var(--accent2)" aria-hidden="true"></i><p><strong style="color:var(--text)">Server-side only.</strong> Never expose your <code>X-Api-Key</code> in browser code, a public repo, or a modded client. The SDK is for backends/bots you control.</p></div>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Package</td><td><code>banora-sdk</code></td></tr>
+          <tr><td>Registry</td><td><a href="https://www.npmjs.com/package/banora-sdk" style="color:#fda4af">npmjs.com/package/banora-sdk</a></td></tr>
+          <tr><td>Runtime</td><td>Node.js (ESM), TypeScript types included</td></tr>
+          <tr><td>Auth</td><td><code>apiKey</code> (sent as <code>X-Api-Key</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="plugin">
+    <h2><span class="icon-box"><i class="bi bi-plug" aria-hidden="true"></i></span>Minecraft plugin (JitPack)</h2>
+    <p>The BANORA plugin checks players against the BANORA network on your Minecraft server. It is distributed via <strong style="color:var(--text)">JitPack</strong>, so you can depend on a GitHub release tag directly.</p>
+
+    <div class="callout blue"><i class="bi bi-info-circle" style="color:#93c5fd" aria-hidden="true"></i><p>Use a <strong style="color:var(--text)">release tag</strong> (e.g. <code>v0.1.3</code>) for reproducible builds. The JitPack build for <code>v0.1.3</code> is confirmed green.</p></div>
+
+    <p style="margin-top:16px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.1em">Gradle (Kotlin DSL)</p>
+    <pre><code>{gradleKts}</code></pre>
+
+    <p style="margin-top:16px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.1em">Gradle (Groovy)</p>
+    <pre><code>{gradleGroovy}</code></pre>
+
+    <p style="margin-top:16px;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.1em">Maven</p>
+    <pre><code>{mavenXml}</code></pre>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Repository</td><td><a href="https://jitpack.io/#ub01root/BANORA-Plugin" style="color:#fda4af">jitpack.io/#ub01root/BANORA-Plugin</a></td></tr>
+          <tr><td>Group / Artifact</td><td><code>com.github.ub01root:BANORA-Plugin</code></td></tr>
+          <tr><td>Version (recommended)</td><td><code>v0.1.3</code></td></tr>
+          <tr><td>Source</td><td><a href="https://github.com/ub01root/BANORA-Plugin" style="color:#fda4af">github.com/ub01root/BANORA-Plugin</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="source">
+    <h2><span class="icon-box"><i class="bi bi-github" aria-hidden="true"></i></span>Source &amp; releases</h2>
+    <p>BANORA is split across focused repositories:</p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table class="table">
+        <thead><tr><th>Repo</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/ub01root/BANORA-Server" style="color:#fda4af">ub01root/BANORA-Server</a></td><td>API server (Fastify + PostgreSQL/Drizzle)</td></tr>
+          <tr><td><a href="https://github.com/ub01root/BANORA-Web" style="color:#fda4af">ub01root/BANORA-Web</a></td><td>This website (Astro, static)</td></tr>
+          <tr><td><a href="https://github.com/ub01root/BANORA-SDK" style="color:#fda4af">ub01root/BANORA-SDK</a></td><td>JavaScript/TypeScript SDK (<code>banora-sdk</code> on npm)</td></tr>
+          <tr><td><a href="https://github.com/ub01root/BANORA-Plugin" style="color:#fda4af">ub01root/BANORA-Plugin</a></td><td>Minecraft plugin (JitPack)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</DocsLayout>

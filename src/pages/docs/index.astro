@@ -1,0 +1,71 @@
+﻿---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const sections = [
+  { id: "what-is-banora", label: "What BANORA is", icon: "bi-info-circle" },
+  { id: "who-its-for", label: "Who it's for", icon: "bi-people" },
+  { id: "how-it-works", label: "How moderation works", icon: "bi-diagram-3" },
+  { id: "reports-appeals", label: "Reports & appeals", icon: "bi-flag" },
+  { id: "privacy", label: "Privacy & public data", icon: "bi-shield-lock" },
+];
+---
+<DocsLayout
+  title="General"
+  description="What BANORA is, who it's for, and how bans, reports and appeals work."
+  sections={sections}
+>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+    <span class="icon-box" style="width:46px;height:46px;font-size:22px"><i class="bi bi-book" aria-hidden="true"></i></span>
+    <h1 style="margin:0;font-size:34px">General</h1>
+  </div>
+  <p style="font-size:16px;max-width:720px">BANORA is a shared moderation network. This page explains how it works for players and communities — the technical API reference lives in the other tabs.</p>
+
+  <section id="what-is-banora">
+    <h2><span class="icon-box"><i class="bi bi-info-circle" aria-hidden="true"></i></span>What BANORA is</h2>
+    <p>BANORA (Global Moderation Network) is one moderation infrastructure for <strong style="color:var(--text)">Minecraft servers</strong>, <strong style="color:var(--text)">Discord communities</strong> and future platforms. Communities can publish bans/blacklists, receive reports, and review appeals through a single, auditable system.</p>
+    <div class="docs-grid">
+      <div><p class="k"><i class="bi bi-slash-circle" aria-hidden="true"></i> Records</p><p class="v">Global bans &amp; blacklists</p><p>Scoped per organization, with a reason, source and evidence trail.</p></div>
+      <div><p class="k"><i class="bi bi-flag" aria-hidden="true"></i> Reports</p><p class="v">Hidden until reviewed</p><p>Reports are never public; they go through local then BANORA review.</p></div>
+      <div><p class="k"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Appeals</p><p class="v">Human-reviewed</p><p>Every appeal is tied to a real record and decided by staff.</p></div>
+      <div><p class="k"><i class="bi bi-plug" aria-hidden="true"></i> Integrations</p><p class="v">API + SDK + Plugin</p><p>Manage everything through the public API, the npm SDK, or the Minecraft plugin.</p></div>
+    </div>
+  </section>
+
+  <section id="who-its-for">
+    <h2><span class="icon-box"><i class="bi bi-people" aria-hidden="true"></i></span>Who it's for</h2>
+    <div class="docs-grid">
+      <div><p class="k">Players</p><p class="v">Check &amp; appeal</p><p>Sign in with Discord to see your own moderation status, link your Minecraft UUID, and submit an appeal. No passwords — Discord only.</p></div>
+      <div><p class="k">Server owners &amp; devs</p><p class="v">Integrate &amp; manage</p><p>Use an organization API key to look up players, submit reports, and sync bans from your server or bot. The web panel is <em>not</em> a management dashboard.</p></div>
+    </div>
+    <div class="callout blue"><i class="bi bi-discord" style="color:#8b9cf9" aria-hidden="true"></i><p><strong style="color:var(--text)">Discord sign-in only.</strong> There is no BANORA password. Your first sign-in creates your profile automatically.</p></div>
+  </section>
+
+  <section id="how-it-works">
+    <h2><span class="icon-box"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>How moderation works</h2>
+    <p>A record is a <strong style="color:var(--text)">ban</strong> or a <strong style="color:var(--text)">blacklist</strong> entry owned by an organization. Each record stores the subject (a Discord user or a Minecraft UUID), a reason, the source, and timestamps. Status changes are written to an immutable moderation event log.</p>
+    <ul style="color:var(--muted);line-height:1.9;padding-left:20px;margin:10px 0 0">
+      <li><strong style="color:var(--text)">Ban</strong> — blocks a user from a service/community context.</li>
+      <li><strong style="color:var(--text)">Blacklist</strong> — a stronger, shareable "do not allow" flag across the network.</li>
+      <li><strong style="color:var(--text)">Scopes</strong> — a record can be local to an org or marked global.</li>
+      <li><strong style="color:var(--text)">Audit log</strong> — who did what, and when, is recorded as a moderation event.</li>
+    </ul>
+  </section>
+
+  <section id="reports-appeals">
+    <h2><span class="icon-box"><i class="bi bi-flag" aria-hidden="true"></i></span>Reports &amp; appeals</h2>
+    <p>Reports move through a real review flow — they are <strong style="color:var(--text)">never</strong> auto-published.</p>
+    <div class="docs-grid">
+      <div><p class="k">1. Submit</p><p class="v">Report filed</p><p>A player or an integration submits a report with a reason and details.</p></div>
+      <div><p class="k">2. Local review</p><p class="v">Org staff decides</p><p>The organization's moderators review it locally first.</p></div>
+      <div><p class="k">3. BANORA review</p><p class="v">Network staff decides</p><p>Escalated cases are reviewed by BANORA staff before any global action.</p></div>
+      <div><p class="k">4. Appeal</p><p class="v">One request, human decision</p><p>A signed-in user can appeal their own active record from the profile page.</p></div>
+    </div>
+    <div class="callout amber"><i class="bi bi-exclamation-triangle" style="color:#fbbf24" aria-hidden="true"></i><p>Submitting a report or appeal does <strong style="color:var(--text)">not</strong> guarantee action. Evidence is reviewed by humans.</p></div>
+  </section>
+
+  <section id="privacy">
+    <h2><span class="icon-box"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>Privacy &amp; public data</h2>
+    <p>The public lookup and the profile page show <strong style="color:var(--text)">status only</strong>: whether a record exists, its reason, scope and date. They never expose evidence, internal notes, reporter identity, or private staff discussions.</p>
+    <div class="callout red"><i class="bi bi-eye-slash" style="color:var(--accent2)" aria-hidden="true"></i><p>Never share API keys in client-side code. Management endpoints require a server-side <code>X-Api-Key</code>.</p></div>
+  </section>
+</DocsLayout>

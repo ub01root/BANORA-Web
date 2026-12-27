@@ -1,0 +1,144 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import ApiEndpoint from "../../components/ApiEndpoint.astro";
+
+const sections = [
+  { id: "overview", label: "Overview", icon: "bi-info-circle" },
+  { id: "auth", label: "Authentication", icon: "bi-key" },
+  { id: "public", label: "Public lookup", icon: "bi-globe2" },
+  { id: "player", label: "Player (session)", icon: "bi-person" },
+  { id: "integrations", label: "Integrations (API key)", icon: "bi-plug" },
+  { id: "management", label: "Management (org)", icon: "bi-shield-check" },
+  { id: "errors", label: "Errors", icon: "bi-exclamation-triangle" },
+];
+---
+<DocsLayout
+  title="API"
+  description="BANORA public API reference: lookup, player endpoints, integration keys, and management routes."
+  sections={sections}
+>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+    <span class="icon-box" style="width:46px;height:46px;font-size:22px"><i class="bi bi-braces" aria-hidden="true"></i></span>
+    <h1 style="margin:0;font-size:34px">API Reference</h1>
+  </div>
+  <p style="font-size:16px;max-width:720px">The BANORA server exposes a REST API under <code>/v1</code>. This page documents the endpoints most integrations need. Management routes require an authenticated org role.</p>
+
+  <section id="overview">
+    <h2><span class="icon-box"><i class="bi bi-info-circle" aria-hidden="true"></i></span>Overview</h2>
+    <div class="docs-grid">
+      <div><p class="k">Base URL</p><p class="v"><code>https://api-bonora.securityx.sbs</code></p><p>All routes below are prefixed with <code>/v1</code>.</p></div>
+      <div><p class="k">Format</p><p class="v">JSON</p><p>Send <code>Content-Type: application/json</code> for request bodies. Responses are JSON.</p></div>
+      <div><p class="k">Health</p><p class="v"><code>GET /v1/health</code></p><p>Returns <code>{"{"}"status":"ok"{"}"}</code> when the API is up.</p></div>
+      <div><p class="k">Source of truth</p><p class="v">OpenAPI</p><p>The server ships an OpenAPI spec; this page is a human-friendly summary of the stable surface.</p></div>
+    </div>
+  </section>
+
+  <section id="auth">
+    <h2><span class="icon-box"><i class="bi bi-key" aria-hidden="true"></i></span>Authentication</h2>
+    <p>BANORA uses <strong style="color:var(--text)">three</strong> auth modes depending on who is calling:</p>
+    <div class="docs-grid">
+      <div><p class="k"><i class="bi bi-discord" aria-hidden="true"></i> Player session</p><p class="v">Discord OAuth cookie</p><p>Browser flow. <code>GET /v1/auth/discord/login</code> redirects to Discord; callback sets an httpOnly <code>banora_session</code> cookie. Used by <code>/v1/me*</code>.</p></div>
+      <div><p class="k"><i class="bi bi-plug" aria-hidden="true"></i> Integration</p><p class="v"><code>X-Api-Key</code> header</p><p>Server-to-server. Create a key in your org and send it as <code>X-Api-Key</code>. Keys are scoped (lookup, report, ...).</p></div>
+      <div><p class="k"><i class="bi bi-shield-lock" aria-hidden="true"></i> Org management</p><p class="v">Session + RBAC role</p><p>Org endpoints require a logged-in user with the right organization role/permission.</p></div>
+    </div>
+    <div class="callout red"><i class="bi bi-exclamation-octagon" style="color:var(--accent2)" aria-hidden="true"></i><p><strong style="color:var(--text)">Never put an API key in a browser or game client.</strong> Call integration endpoints from your own backend/server only.</p></div>
+
+    <ApiEndpoint method="GET" path="/v1/auth/discord/login" note="Redirects the browser to Discord. After consent, Discord returns to <code>/v1/auth/discord/callback</code> which creates the session and redirects to <code>/panel/</code>.">
+      <p>Start the Discord sign-in flow (no password, no email form).</p>
+    </ApiEndpoint>
+    <ApiEndpoint method="POST" path="/v1/auth/logout" note="Clears the session cookie.">
+      <p>Sign out the current browser session.</p>
+    </ApiEndpoint>
+  </section>
+
+  <section id="public">
+    <h2><span class="icon-box"><i class="bi bi-globe2" aria-hidden="true"></i></span>Public lookup</h2>
+    <p>Check whether a subject has an active moderation record. Returns <strong style="color:var(--text)">public status only</strong> — no evidence, no reporter, no internal notes.</p>
+
+    <ApiEndpoint method="GET" path="/v1/public/lookup?subjectType=discord|minecraft&subjectId=..." example={`GET /v1/public/lookup?subjectType=minecraft&subjectId=069a79f4-44e9-4726-a5be-fca90e38aaf5\n\n200 OK\n{\n  "subject": { "subjectType": "minecraft", "subjectId": "069a79f4-..." },\n  "banned": false,\n  "blacklisted": false,\n  "records": []\n}`}>
+      <p>Public moderation status for a Discord ID or a Minecraft UUID. Safe to show to end users.</p>
+    </ApiEndpoint>
+  </section>
+
+  <section id="player">
+    <h2><span class="icon-box"><i class="bi bi-person" aria-hidden="true"></i></span>Player endpoints (session)</h2>
+    <p>These power the web panel. They require the <code>banora_session</code> cookie (sign in with Discord first).</p>
+
+    <ApiEndpoint method="GET" path="/v1/me" example={`200 OK\n{\n  "user": {\n    "id": "...",\n    "name": "YourDiscordName",\n    "email": null,\n    "discordId": "123...",\n    "avatarUrl": "https://cdn.discordapp.com/avatars/.../....png?size=128"\n  }\n}`}>
+      <p>The signed-in user's profile.</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="GET" path="/v1/me/status" note="Combines the user's linked Discord and Minecraft identities and reports whether any active ban/blacklist applies.">
+      <p>Your own moderation status across linked identities (what the profile page displays).</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="POST" path="/v1/me/identities" example={`POST /v1/me/identities\n{ "platform": "minecraft", "platformId": "<uuid>" }\n\n201 Created`}>
+      <p>Link a Minecraft UUID to your BANORA profile so your status/appeals can resolve it.</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="POST" path="/v1/bans/:banId/appeals" note="Requires a session. The signed-in user can appeal their own active record.">
+      <p>Submit an appeal for a ban/record you own.</p>
+    </ApiEndpoint>
+  </section>
+
+  <section id="integrations">
+    <h2><span class="icon-box"><i class="bi bi-plug" aria-hidden="true"></i></span>Integrations (API key)</h2>
+    <p>For bots, plugins and backends. Authenticate with <code>X-Api-Key: &lt;key&gt;</code>. Keys belong to an organization and have scopes.</p>
+
+    <ApiEndpoint method="POST" path="/v1/organizations/:id/api-keys" note="Session + org permission required. The raw key is returned once — store it safely.">
+      <p>Create an API key for an organization (scoped).</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="GET" path="/v1/integrations/lookup?subjectType=minecraft&subjectId=<uuid>" example={`GET /v1/integrations/lookup?subjectType=minecraft&subjectId=069a79f4-...\nX-Api-Key: <your-key>\n\n200 OK\n{ "banned": true, "blacklisted": false, "records": [ ... ] }`}>
+      <p>Lookup a subject using an API key (for your server/bot). Requires the <code>lookup</code> scope.</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="POST" path="/v1/integrations/reports" note="Requires the report scope. Body includes the subject, category, reason and details.">
+      <p>Submit a report from an integration.</p>
+    </ApiEndpoint>
+
+    <ApiEndpoint method="DELETE" path="/v1/organizations/:id/api-keys/:keyId">
+      <p>Revoke an API key.</p>
+    </ApiEndpoint>
+  </section>
+
+  <section id="management">
+    <h2><span class="icon-box"><i class="bi bi-shield-check" aria-hidden="true"></i></span>Management (org)</h2>
+    <p>Organization management is done through the API (session + RBAC), not through the public web UI. Common routes:</p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table class="table">
+        <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST</code></td><td><code>/v1/organizations</code></td><td>Create an organization</td></tr>
+          <tr><td><code>POST</code></td><td><code>/v1/organizations/:id/bans</code></td><td>Create a ban</td></tr>
+          <tr><td><code>POST</code></td><td><code>/v1/organizations/:id/blacklists</code></td><td>Create a blacklist entry</td></tr>
+          <tr><td><code>POST</code></td><td><code>/v1/organizations/:id/bans/:recordId/revoke</code></td><td>Revoke a ban</td></tr>
+          <tr><td><code>GET</code></td><td><code>/v1/organizations/:id/reports</code></td><td>List org reports</td></tr>
+          <tr><td><code>POST</code></td><td><code>/v1/organizations/:id/reports/:reportId/local-review</code></td><td>Local report review</td></tr>
+          <tr><td><code>POST</code></td><td><code>/v1/staff/reports/:reportId/banora-review</code></td><td>BANORA staff review</td></tr>
+          <tr><td><code>GET</code></td><td><code>/v1/organizations/:id/audit</code></td><td>Audit log</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue" style="margin-top:16px"><i class="bi bi-info-circle" style="color:#93c5fd" aria-hidden="true"></i><p>Full request/response shapes are in the server's OpenAPI spec. Use the <a href="/docs/package/" style="color:#fda4af">SDK / plugin</a> so you don't have to hand-roll requests.</p></div>
+  </section>
+
+  <section id="errors">
+    <h2><span class="icon-box"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>Errors</h2>
+    <p>Errors return a JSON body with a machine-readable <code>code</code> and a human <code>message</code>. Common status codes:</p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table class="table">
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>400</code></td><td>Bad request / validation failed</td></tr>
+          <tr><td><code>401</code></td><td>Not signed in (missing/invalid session or key)</td></tr>
+          <tr><td><code>403</code></td><td>Forbidden (missing permission/scope)</td></tr>
+          <tr><td><code>404</code></td><td>Not found</td></tr>
+          <tr><td><code>409</code></td><td>Conflict (duplicate / invalid state)</td></tr>
+          <tr><td><code>429</code></td><td>Rate limited — slow down and retry</td></tr>
+          <tr><td><code>500</code></td><td>Server error</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</DocsLayout>

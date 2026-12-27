@@ -1,0 +1,36 @@
+---
+import Layout from "./Layout.astro";
+
+interface Section { id: string; label: string; icon: string; }
+interface Props { title: string; description: string; sections: Section[]; }
+const { title, description, sections } = Astro.props;
+const path = Astro.url.pathname;
+const pages = [
+  { href: "/docs/", label: "General", icon: "bi-book" },
+  { href: "/docs/api/", label: "API", icon: "bi-puzzle" },
+  { href: "/docs/package/", label: "Packages", icon: "bi-box-seam" },
+];
+const isActive = (href: string) => path === href || path === href + "/";
+---
+<Layout title={`${title} — BANORA Docs`} description={description}>
+  <div class="docs-shell">
+    <aside class="docs-side">
+      <nav class="docs-pages" aria-label="Docs">
+        {pages.map((p) => (
+          <a href={p.href} class:list={[{ active: isActive(p.href) }]}><i class={`bi ${p.icon}`} aria-hidden="true"></i>{p.label}</a>
+        ))}
+      </nav>
+      <p class="docs-side-title">On this page</p>
+      <nav class="docs-toc" aria-label="On this page">
+        {sections.map((s) => (
+          <a href={`#${s.id}`}><i class={`bi ${s.icon}`} aria-hidden="true"></i>{s.label}</a>
+        ))}
+      </nav>
+      <div class="docs-side-note">
+        <i class="bi bi-discord" aria-hidden="true"></i>
+        <span>Players only check status &amp; appeal here. Management = API keys.</span>
+      </div>
+    </aside>
+    <div class="docs-content"><slot /></div>
+  </div>
+</Layout>
