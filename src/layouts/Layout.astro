@@ -28,6 +28,7 @@ const isActive = (href: string) => path === href || path === href + "/";
     </button>
     <nav class="nav-links" id="nav-links">
       <a href="/lookup/" class:list={{ active: isActive("/lookup") }}><i class="bi bi-search" aria-hidden="true"></i>Public lookup</a>
+      <a href="/report/" class:list={{ active: isActive("/report") }}><i class="bi bi-flag" aria-hidden="true"></i>Report</a>
       <a href="/docs/" class:list={{ active: path.startsWith("/docs") }}><i class="bi bi-book" aria-hidden="true"></i>Docs</a>
       <a href="/login/" id="nav-signin" class:list={{ active: isActive("/login") }}><i class="bi bi-discord" aria-hidden="true"></i>Sign in</a>
       <span id="nav-profile-slot"></span>

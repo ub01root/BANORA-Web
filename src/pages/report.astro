@@ -1,0 +1,38 @@
+---
+import Layout from "../layouts/Layout.astro";
+const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
+---
+<Layout title="Report — BANORA" description="How to report a player or user to the BANORA network.">
+  <section class="section" style="padding-top:34px;max-width:860px">
+    <p class="eyebrow"><span class="dot"></span> Secure reporting</p>
+    <h1 style="font-size:clamp(30px,4.6vw,48px);margin:10px 0 12px">Report a user</h1>
+    <p style="max-width:700px;font-size:16px">Reports help keep communities safe. BANORA reports are reviewed by humans and are <strong style="color:var(--text)">never made public</strong> and never auto-published.</p>
+
+    <div class="grid" style="margin-top:28px">
+      <div class="card">
+        <span class="feature-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+        <h3>From a Minecraft server</h3>
+        <p>If the server uses the BANORA plugin, reports are submitted through the server's integration (with your evidence). Ask the server staff which command or channel to use.</p>
+      </div>
+      <div class="card">
+        <span class="feature-icon"><i class="bi bi-discord" aria-hidden="true"></i></span>
+        <h3>From a Discord community</h3>
+        <p>Discord communities connected to BANORA handle reports through their own bot/integration. Use the community's report channel or command.</p>
+      </div>
+      <div class="card">
+        <span class="feature-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+        <h3>What happens next</h3>
+        <p>Your report goes to local moderators first, then (when escalated) to BANORA staff. Evidence stays private. Submitting a report does not guarantee action.</p>
+      </div>
+    </div>
+
+    <div class="notice" style="margin-top:22px">
+      <p style="margin:0"><i class="bi bi-info-circle" style="color:var(--accent2)" aria-hidden="true"></i> <strong style="color:var(--text)">For developers:</strong> you can submit reports server-side via the API (<code>POST /v1/integrations/reports</code>) with an org API key. See the <a href="/docs/api/#integrations" style="color:var(--accent2)">API docs</a>.</p>
+    </div>
+
+    <div class="hero-cta" style="margin-top:26px">
+      <a class="btn-primary" href="/lookup/"><i class="bi bi-search" aria-hidden="true"></i> Check a record</a>
+      <a class="btn-ghost" href="/docs/#reports-appeals"><i class="bi bi-book" aria-hidden="true"></i> How reports work</a>
+    </div>
+  </section>
+</Layout>
