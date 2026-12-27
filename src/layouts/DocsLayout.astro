@@ -38,12 +38,22 @@ const isActive = (href: string) => path === href || path === href + "/";
       const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const span = (cls, s) => `<span class="${cls}">${s}</span>`;
       function highlight(code) {
-        // XML / HTML
+        // XML / HTML (single pass so we don't mangle injected spans)
         if (/^\s*</.test(code)) {
-          return esc(code)
-            .replace(/(&lt;\/?)([A-Za-z0-9_:-]+)/g, (_, p1, tag) => `${span("tok-pun", p1)}${span("tok-tag", tag)}`)
-            .replace(/(&gt;)/g, (m) => span("tok-pun", m))
-            .replace(/([A-Za-z_:-]+)(=)(&quot;[^&]*?&quot;|"[^"]*?")/g, (_, a, eq, v) => `${span("tok-attr", a)}${span("tok-pun", eq)}${span("tok-str", v)}`);
+          const s = esc(code);
+          const re = /(&lt;\/?)([A-Za-z0-9_:-]+)|(&gt;)|(&lt;\/)([A-Za-z0-9_:-]+)(&gt;)|([A-Za-z_:-]+)(=)(&quot;[^&]*?&quot;)|(&lt;!--[\s\S]*?--&gt;)/g;
+          let out = "", last = 0, m;
+          while ((m = re.exec(s))) {
+            out += s.slice(last, m.index);
+            if (m[1] && m[2]) out += span("tok-pun", m[1]) + span("tok-tag", m[2]);
+            else if (m[3]) out += span("tok-pun", m[3]);
+            else if (m[4] && m[5] && m[6]) out += span("tok-pun", m[4]) + span("tok-tag", m[5]) + span("tok-pun", m[6]);
+            else if (m[7] && m[8] && m[9]) out += span("tok-attr", m[7]) + span("tok-pun", m[8]) + span("tok-str", m[9]);
+            else if (m[10]) out += span("tok-cm", m[10]);
+            else out += m[0];
+            last = m.index + m[0].length;
+          }
+          return out + s.slice(last);
         }
         // JSON-ish
         if (/^\s*[\{\[]/.test(code)) {
