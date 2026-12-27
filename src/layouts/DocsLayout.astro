@@ -33,4 +33,46 @@ const isActive = (href: string) => path === href || path === href + "/";
     </aside>
     <div class="docs-content"><slot /></div>
   </div>
+  <script is:inline>
+    (() => {
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const span = (cls, s) => `<span class="${cls}">${s}</span>`;
+      function highlight(code) {
+        // XML / HTML
+        if (/^\s*</.test(code)) {
+          return esc(code)
+            .replace(/(&lt;\/?)([A-Za-z0-9_:-]+)/g, (_, p1, tag) => `${span("tok-pun", p1)}${span("tok-tag", tag)}`)
+            .replace(/(&gt;)/g, (m) => span("tok-pun", m))
+            .replace(/([A-Za-z_:-]+)(=)(&quot;[^&]*?&quot;|"[^"]*?")/g, (_, a, eq, v) => `${span("tok-attr", a)}${span("tok-pun", eq)}${span("tok-str", v)}`);
+        }
+        // JSON-ish
+        if (/^\s*[\{\[]/.test(code)) {
+          return esc(code)
+            .replace(/("(?:\\.|[^"\\])*")(\s*:)?/g, (_, s, colon) => colon ? `${span("tok-key", s)}${span("tok-pun", colon)}` : span("tok-str", s))
+            .replace(/\b(true|false|null)\b/g, (m) => span("tok-bool", m))
+            .replace(/\b(-?\d+(?:\.\d+)?)\b/g, (m) => span("tok-num", m));
+        }
+        // JS/TS / Gradle / shell-ish / YAML-ish lines (single pass to avoid matching inside injected spans)
+        const s = esc(code);
+        const re = /(^|\n)(\s*#.*$)|(\/\/.*$)|(&quot;(?:\\.|[^&])*?&quot;|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(import|from|const|let|var|new|await|async|return|export|function|if|else|true|false|null|repositories|mavenCentral|maven|dependencies|compileOnly|url|id|groupId|artifactId|version|scope)\b|(^|\n)(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*:)|\b(\d+(?:\.\d+)?)\b/gm;
+        let out = "", last = 0, m;
+        while ((m = re.exec(s))) {
+          out += s.slice(last, m.index);
+          if (m[2]) out += m[1] + span("tok-cm", m[2]);
+          else if (m[3]) out += span("tok-cm", m[3]);
+          else if (m[4]) out += span("tok-str", m[4]);
+          else if (m[5]) out += span("tok-kw", m[5]);
+          else if (m[7]) out += m[6] + m[7] + span("tok-key", m[8]) + span("tok-pun", m[9]);
+          else if (m[10]) out += span("tok-num", m[10]);
+          else out += m[0];
+          last = m.index + m[0].length;
+        }
+        return out + s.slice(last);
+      }
+      document.querySelectorAll(".docs-content pre code").forEach((el) => {
+        const raw = el.textContent || "";
+        el.innerHTML = highlight(raw);
+      });
+    })();
+  </script>
 </Layout>
