@@ -1,0 +1,12 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ModerationChecker from "../components/ModerationChecker.astro";
+---
+<Layout title="Public lookup — BANORA" description="Check a Minecraft or Discord identity against BANORA's public moderation records.">
+  <div class="section-head" style="margin-top:8px">
+    <span class="icon-box"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <h1 style="font-size:30px;margin:0">Public moderation lookup</h1>
+  </div>
+  <p style="margin-top:0">Shows only public status. Private evidence, internal notes and reporters are never exposed.</p>
+  <ModerationChecker />
+</Layout>

@@ -1,0 +1,75 @@
+---
+import Layout from "../layouts/Layout.astro";
+const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const features = [
+  { icon: "bi-slash-circle", title: "Global bans & blacklists", text: "Shared, auditable moderation records across connected communities." },
+  { icon: "bi-flag", title: "Secure reporting", text: "Reports stay hidden until reviewed locally and approved by BANORA staff." },
+  { icon: "bi-scale", title: "Appeals", text: "Structured, human-reviewed appeals tied to the original record." },
+  { icon: "bi-eye", title: "Public profiles", text: "Only public status is visible — never evidence, notes or reporters." },
+];
+---
+<Layout>
+  <section class="hero">
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow"><span class="dot"></span> Global Moderation Network</p>
+      <h1>BANORA</h1>
+      <p class="lede">One moderation infrastructure for Minecraft servers, Discord communities and future platforms — global bans, blacklists, secure reporting and appeals, without exposing private evidence.</p>
+      <div class="hero-cta">
+        <a class="btn-primary btn-discord" href={`${apiBase}/v1/auth/discord/login`}><i class="bi bi-discord" aria-hidden="true"></i> Continue with Discord</a>
+        <a class="btn-ghost" href="/lookup/"><i class="bi bi-search" aria-hidden="true"></i> Check a moderation record</a>
+      </div>
+      <ul class="hero-points">
+        <li>Global bans &amp; blacklists</li>
+        <li>Hidden reporting, two-step review</li>
+        <li>Private evidence, public status only</li>
+      </ul>
+    </div>
+  </section>
+  <section class="grid">
+    {features.map((f) => (
+      <div class="card"><span class="feature-icon"><i class={`bi ${f.icon}`} aria-hidden="true"></i></span><h3>{f.title}</h3><p>{f.text}</p></div>
+    ))}
+  </section>
+</Layout>
+
+<script is:inline>
+  // Decorative node-network canvas (respects reduced motion, pauses when hidden).
+  (() => {
+    const canvas = document.getElementById("hero-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let nodes = [], w = 0, h = 0, raf = 0;
+    const resize = () => {
+      const parent = canvas.parentElement;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = parent.clientWidth; h = parent.clientHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr)); canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.max(24, Math.min(90, Math.floor((w * h) / 22000)));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: 1 + Math.random() * 1.8, accent: Math.random() < 0.14,
+      }));
+    };
+    const LINK = 130;
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 0 || n.y > h) n.vy *= -1; }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < LINK * LINK) { ctx.strokeStyle = `rgba(148,163,184,${(1 - Math.sqrt(d2) / LINK) * 0.16})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      for (const n of nodes) { ctx.fillStyle = n.accent ? "rgba(244,63,94,0.85)" : "rgba(203,213,225,0.55)"; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill(); }
+    };
+    const loop = () => { if (!document.hidden) draw(); raf = requestAnimationFrame(loop); };
+    resize();
+    if (reduced) draw(); else raf = requestAnimationFrame(loop);
+    new ResizeObserver(() => { resize(); if (reduced) draw(); }).observe(canvas.parentElement);
+    addEventListener("pagehide", () => cancelAnimationFrame(raf), { once: true });
+  })();
+</script>

@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
+---
+<Layout title="Sign in — BANORA">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-icon"><i class="bi bi-discord" aria-hidden="true"></i></div>
+      <h1>Welcome to BANORA</h1>
+      <p>Sign in with your Discord account — there is no separate BANORA password. Your first sign-in creates your BANORA profile automatically.</p>
+      <a class="btn-primary btn-discord" href={`${apiBase}/v1/auth/discord/login`}><i class="bi bi-discord" aria-hidden="true"></i> Continue with Discord</a>
+      <p class="auth-note"><i class="bi bi-lock" aria-hidden="true"></i> We only request your Discord profile (identify + email). We never post on your behalf.</p>
+    </div>
+  </div>
+</Layout>

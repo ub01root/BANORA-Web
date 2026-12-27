@@ -1,0 +1,140 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="My profile — BANORA" description="Your BANORA status: linked identities, bans and blacklists, with appeals.">
+  <div class="section-head" style="margin-top:8px">
+    <span class="icon-box"><i class="bi bi-person" aria-hidden="true"></i></span>
+    <h1 style="font-size:30px;margin:0">My profile</h1>
+  </div>
+
+  <p id="loading">Loading your profile…</p>
+  <div id="app" class="hidden">
+    <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <span class="icon-box" style="width:52px;height:52px;color:#8b9cf9;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.35);font-size:25px"><i class="bi bi-discord" aria-hidden="true"></i></span>
+      <div style="flex:1;min-width:200px">
+        <strong style="font-size:18px" id="user-name"></strong>
+        <div style="color:var(--muted);font-size:13px" id="user-meta"></div>
+      </div>
+      <span class="badge" id="overall-status"></span>
+      <button class="secondary" id="logout-btn" type="button"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+    </div>
+
+    <p id="notice" class="hidden" style="color:#6ee7b7"></p>
+    <p id="error" class="error hidden" role="alert"></p>
+
+    <div class="section-head"><span class="icon-box"><i class="bi bi-person-vcard" aria-hidden="true"></i></span><h2>Linked identities</h2></div>
+    <p style="margin-top:0">Your Discord identity is linked automatically. Add your Minecraft UUID so servers using BANORA also protect (and recognize) you there.</p>
+    <form id="link-form" class="row">
+      <div><label for="mc-uuid">Minecraft UUID</label><input id="mc-uuid" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" /></div>
+      <div><label for="mc-name">Minecraft username (optional)</label><input id="mc-name" /></div>
+      <button type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Link identity</button>
+    </form>
+
+    <div id="profiles"></div>
+    <p style="font-size:13px;margin-top:32px">
+      BANORA's website is only for checking your status and appealing. Servers and communities manage moderation
+      through the BANORA developer API — that's what keeps records accurate and auditable.
+    </p>
+  </div>
+</Layout>
+
+<script is:inline>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const showError = (m) => { const e = $("error"); e.textContent = m; e.classList.remove("hidden"); };
+  const showNotice = (m) => { const n = $("notice"); n.textContent = m; n.classList.remove("hidden"); };
+  const api = async (path, init) => {
+    const res = await fetch(`${window.BANORA_API_URL ?? ""}${path}`, { credentials: "include", headers: { "Content-Type": "application/json" }, ...init });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error?.message ?? `Request failed (${res.status})`);
+    return data;
+  };
+
+  function sanctionCard(b, kind) {
+    const appealBox = b.canAppeal ? `
+      <div class="appeal-box hidden" data-appeal="${b.id}">
+        <label>Why should this ban be reviewed?</label>
+        <textarea rows="3" data-appeal-reason required></textarea>
+        <button type="button" data-appeal-submit="${b.id}"><i class="bi bi-scale" aria-hidden="true"></i> Submit appeal</button>
+        <button type="button" class="secondary" data-appeal-cancel>Cancel</button>
+      </div>` : "";
+    return `<div class="card">
+      <span class="badge">${esc(b.category)}</span> <span class="badge">${esc(b.organizationName ?? "Organization")}</span>
+      <p style="color:var(--text)">${esc(b.reason)}</p>
+      <p style="font-size:13px">Since ${new Date(b.createdAt).toLocaleDateString()}</p>
+      ${b.canAppeal ? `<button type="button" class="secondary" data-appeal-open="${b.id}"><i class="bi bi-scale" aria-hidden="true"></i> Appeal this ${kind}</button>` : ""}
+      ${appealBox}
+    </div>`;
+  }
+
+  function render(status) {
+    $("user-name").textContent = status.user.name;
+    $("user-meta").textContent = `Discord ID: ${status.user.discordId ?? "—"}${status.user.email ? " · " + status.user.email : ""}`;
+    const profiles = status.profiles;
+    const clean = profiles.every((p) => !p.banned && !p.blacklisted);
+    const overall = $("overall-status");
+    overall.textContent = clean ? "Clean on BANORA" : "Active sanctions";
+    overall.className = "badge " + (clean ? "good" : "bad");
+
+    const wrap = $("profiles");
+    if (!profiles.length) {
+      wrap.innerHTML = `<div class="card">No moderation profiles found yet. If a server banned your Discord or Minecraft account, it will appear here once linked.</div>`;
+      return;
+    }
+    wrap.innerHTML = profiles.map((p) => `
+      <div class="section-head"><span class="icon-box"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+        <h2>${esc(p.identity.username ?? p.identity.platformUserId)} <span class="badge">${esc(p.identity.platform)}</span>
+        ${p.banned ? '<span class="badge bad">Banned</span>' : ""}${p.blacklisted ? '<span class="badge bad">Blacklisted</span>' : ""}
+        ${!p.banned && !p.blacklisted ? '<span class="badge good">Clean</span>' : ""}</h2>
+      </div>
+      <h3><i class="bi bi-slash-circle" aria-hidden="true"></i> Global bans</h3>
+      ${p.bans.length ? p.bans.map((b) => sanctionCard(b, "ban")).join("") : "<p>No active bans.</p>"}
+      <h3><i class="bi bi-list-ul" aria-hidden="true"></i> Blacklists</h3>
+      ${p.blacklists.length ? p.blacklists.map((b) => sanctionCard(b, "blacklist")).join("") : "<p>Not blacklisted.</p>"}
+    `).join("");
+
+    wrap.querySelectorAll("[data-appeal-open]").forEach((btn) => btn.addEventListener("click", () => {
+      wrap.querySelector(`[data-appeal="${btn.dataset.appealOpen}"]`)?.classList.remove("hidden");
+    }));
+    wrap.querySelectorAll("[data-appeal-cancel]").forEach((btn) => btn.addEventListener("click", () => {
+      btn.closest("[data-appeal]")?.classList.add("hidden");
+    }));
+    wrap.querySelectorAll("[data-appeal-submit]").forEach((btn) => btn.addEventListener("click", async () => {
+      const box = wrap.querySelector(`[data-appeal="${btn.dataset.appealSubmit}"]`);
+      const reason = box?.querySelector("[data-appeal-reason]")?.value ?? "";
+      try {
+        await api(`/v1/bans/${btn.dataset.appealSubmit}/appeals`, { method: "POST", body: JSON.stringify({ reason }) });
+        box.classList.add("hidden");
+        showNotice("Appeal submitted. It will be reviewed by the banning organization / BANORA staff — your ban stays in place until a decision is made.");
+      } catch (e) { showError(e.message); }
+    }));
+  }
+
+  (async () => {
+    try {
+      const status = await api("/v1/me/status");
+      $("loading").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      render(status);
+    } catch {
+      location.href = "/login/";
+    }
+  })();
+
+  $("link-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/v1/me/identities", { method: "POST", body: JSON.stringify({
+        platform: "minecraft", platformUserId: $("mc-uuid").value.trim(), username: $("mc-name").value.trim() || undefined,
+      }) });
+      $("mc-uuid").value = ""; $("mc-name").value = "";
+      showNotice("Minecraft identity linked to your profile.");
+      render(await api("/v1/me/status"));
+    } catch (err) { showError(err.message); }
+  });
+
+  $("logout-btn")?.addEventListener("click", async () => {
+    await api("/v1/auth/logout", { method: "POST", body: "{}" });
+    location.href = "/";
+  });
+</script>

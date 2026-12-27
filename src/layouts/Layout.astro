@@ -1,0 +1,53 @@
+---
+import "../styles/global.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+
+interface Props { title?: string; description?: string; }
+const { title = "BANORA — Global Moderation Network", description = "Check your BANORA status, view your profile and appeal a ban. Discord login only." } = Astro.props;
+const path = Astro.url.pathname;
+// Empty = API on same origin (integrated deploy). Set PUBLIC_API_URL when the
+// API lives on another domain (e.g. web on Vercel, API on Railway/Fly).
+const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const isActive = (href: string) => path === href || path === href + "/";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>{title}</title>
+  <script define:vars={{ apiBase }} is:inline>window.BANORA_API_URL = apiBase;</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">BANORA</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="nav-links">
+      <a href="/lookup/" class:list={{ active: isActive("/lookup") }}><i class="bi bi-search" aria-hidden="true"></i>Public lookup</a>
+      <a href="/docs/" class:list={{ active: isActive("/docs") }}><i class="bi bi-book" aria-hidden="true"></i>Docs</a>
+      <a href="/login/" class:list={{ active: isActive("/login") }}><i class="bi bi-person" aria-hidden="true"></i>Sign in</a>
+      <a href="/panel/" class:list={{ active: path.startsWith("/panel") }}><i class="bi bi-grid" aria-hidden="true"></i>My profile</a>
+    </nav>
+  </header>
+  <main class="container"><slot /></main>
+  <footer class="footer">
+    <span>BANORA · Global Moderation Network</span>
+    <span>Website is view + appeal only — management happens via the developer API.</span>
+  </footer>
+  <script is:inline>
+    const btn = document.getElementById("menu-btn");
+    const nav = document.getElementById("nav-links");
+    btn?.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+      nav.classList.remove("open"); btn?.setAttribute("aria-expanded", "false");
+    }));
+  </script>
+</body>
+</html>

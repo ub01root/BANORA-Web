@@ -1,0 +1,70 @@
+---
+/** Public "check a moderation record" widget (client-side fetch, same pattern as UBFB's checker). */
+---
+<div>
+  <form id="checker-form" class="row">
+    <div>
+      <label for="platform">Platform</label>
+      <select id="platform" name="platform">
+        <option value="minecraft">Minecraft</option>
+        <option value="discord">Discord</option>
+      </select>
+    </div>
+    <div>
+      <label for="identifier">UUID / Discord ID or username</label>
+      <input id="identifier" name="identifier" required placeholder="e.g. PlayerName or 123456789012345678" />
+    </div>
+    <button type="submit"><i class="bi bi-search" aria-hidden="true"></i> Look up</button>
+  </form>
+  <p id="checker-error" class="error hidden" role="alert"></p>
+  <div id="checker-result" class="hidden">
+    <div class="card">
+      <strong id="result-name"></strong>{" "}
+      <span class="badge" id="result-platform"></span>{" "}
+      <span class="badge" id="result-banned"></span>{" "}
+      <span class="badge" id="result-blacklisted"></span>
+    </div>
+    <h3><i class="bi bi-slash-circle" aria-hidden="true"></i> Global bans</h3>
+    <div id="result-bans"></div>
+    <h3><i class="bi bi-list-ul" aria-hidden="true"></i> Blacklists</h3>
+    <div id="result-blacklists"></div>
+  </div>
+</div>
+
+<script is:inline>
+  const form = document.getElementById("checker-form");
+  const errBox = document.getElementById("checker-error");
+  const resultBox = document.getElementById("checker-result");
+
+  const renderRows = (el, rows, emptyText) => {
+    if (!rows.length) { el.innerHTML = `<p>${emptyText}</p>`; return; }
+    el.innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Category</th><th>Reason</th><th>Organization</th><th>Since</th></tr></thead><tbody>${
+      rows.map((r) => `<tr><td>${r.category}</td><td>${r.reason}</td><td>${r.organizationName ?? "—"}</td><td>${new Date(r.createdAt).toLocaleDateString()}</td></tr>`).join("")
+    }</tbody></table></div>`;
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.classList.add("hidden"); resultBox.classList.add("hidden");
+    const platform = document.getElementById("platform").value;
+    const identifier = document.getElementById("identifier").value.trim();
+    try {
+      const res = await fetch(`${window.BANORA_API_URL ?? ""}/v1/public/lookup?platform=${platform}&identifier=${encodeURIComponent(identifier)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? "Not found");
+      document.getElementById("result-name").textContent = data.identity.username ?? data.identity.platformUserId;
+      document.getElementById("result-platform").textContent = data.identity.platform;
+      const b = document.getElementById("result-banned");
+      b.textContent = data.status.banned ? "Banned" : "Not banned"; b.className = "badge" + (data.status.banned ? " bad" : " good");
+      const bl = document.getElementById("result-blacklisted");
+      bl.textContent = data.status.blacklisted ? "Blacklisted" : "Not blacklisted"; bl.className = "badge" + (data.status.blacklisted ? " bad" : " good");
+      renderRows(document.getElementById("result-bans"), data.bans, "No active bans.");
+      renderRows(document.getElementById("result-blacklists"), data.blacklists, "No active blacklists.");
+      resultBox.classList.remove("hidden");
+    } catch (err) {
+      errBox.textContent = err instanceof Error ? err.message : "Lookup failed";
+      errBox.classList.remove("hidden");
+    }
+  });
+</script>

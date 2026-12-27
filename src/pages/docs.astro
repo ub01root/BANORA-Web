@@ -1,0 +1,62 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="Developer docs — BANORA" description="BANORA developer API: lookups, report submission, npm SDK and the Minecraft plugin via JitPack.">
+  <div class="section-head" style="margin-top:8px">
+    <span class="icon-box"><i class="bi bi-book" aria-hidden="true"></i></span>
+    <h1 style="font-size:30px;margin:0">Developer docs</h1>
+  </div>
+  <p style="margin-top:0">
+    This website is for players: check your status, view your profile, appeal a ban.
+    <strong style="color:var(--text)">All management happens through the API</strong> with an API key
+    (<code>bna_…</code>) created by an organization admin. Scopes: <code>lookup:read</code>, <code>reports:create</code>.
+  </p>
+
+  <h3><i class="bi bi-node-plus" aria-hidden="true"></i> npm SDK</h3>
+  <pre><code>{`npm install @banora/sdk
+
+import { BanoraClient } from "@banora/sdk";
+const banora = new BanoraClient({ apiKey: process.env.BANORA_API_KEY! });
+
+const result = await banora.lookup("minecraft", playerUuid);
+if (result?.banned) { /* kick the player */ }
+
+await banora.submitReport({
+  source: "minecraft", platform: "minecraft",
+  platformUserId: playerUuid, username: playerName,
+  category: "cheating", summary: "Fly hacks observed at spawn",
+});`}</code></pre>
+
+  <h3><i class="bi bi-plug" aria-hidden="true"></i> REST API</h3>
+  <pre><code>{`# Public lookup (no key)
+GET  /v1/public/lookup?platform=minecraft&identifier=<uuid-or-name>
+
+# Integration lookup (scope: lookup:read)
+GET  /v1/integrations/lookup?platform=discord&identifier=<id>
+     Authorization: Bearer bna_...
+
+# Submit a hidden report (scope: reports:create)
+POST /v1/integrations/reports
+{ "source": "discord", "platform": "discord",
+  "platformUserId": "123...", "category": "raid",
+  "summary": "Coordinated raid with bots" }
+
+# My profile (Discord session cookie — used by this website)
+GET  /v1/me/status
+POST /v1/me/identities   { "platform": "minecraft", "platformUserId": "<uuid>" }
+POST /v1/bans/:banId/appeals  { "reason": "..." }`}</code></pre>
+
+  <h3><i class="bi bi-box-seam" aria-hidden="true"></i> Minecraft plugin (JitPack)</h3>
+  <p>
+    The Paper/Folia plugin is published via <a href="https://jitpack.io" style="color:var(--accent2)">JitPack</a> from the GitHub repo
+    (<code>com.github.&lt;owner&gt;:banora-plugin:v0.1.0</code>), or you can drop the built jar into your server's <code>plugins/</code> folder.
+    Configure your <code>api-key</code> in its <code>config.yml</code>.
+  </p>
+
+  <h3><i class="bi bi-discord" aria-hidden="true"></i> Discord login</h3>
+  <p>
+    End users sign in only with Discord OAuth2. Configure
+    <code>DISCORD_CLIENT_ID</code>, <code>DISCORD_CLIENT_SECRET</code> and
+    <code>DISCORD_REDIRECT_URI</code> (e.g. <code>http://localhost:3000/v1/auth/discord/callback</code>) on the server.
+  </p>
+</Layout>
