@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+interface Props { code: string; icon: string; title: string; text: string; }
+const { code, icon, title, text } = Astro.props;
+---
+<Layout title={`${code} — BANORA`} description={text}>
+  <div class="error-page">
+    <div>
+      <div class="error-icon"><i class={`bi ${icon}`} aria-hidden="true"></i></div>
+      <p class="error-code">{code}</p>
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <div class="error-actions">
+        <a class="btn-primary" href="/"><i class="bi bi-house" aria-hidden="true"></i> Go home</a>
+        <a class="btn-ghost" href="/lookup/"><i class="bi bi-search" aria-hidden="true"></i> Check a record</a>
+        <a class="btn-ghost" href="/panel/"><i class="bi bi-person" aria-hidden="true"></i> My profile</a>
+      </div>
+    </div>
+  </div>
+</Layout>

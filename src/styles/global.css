@@ -71,6 +71,19 @@ pre code{background:none;border:0;padding:0}
 .auth-card .btn-primary{margin-top:20px;font-size:16px;padding:13px 26px}
 .auth-note{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:var(--faint);margin-top:18px}
 .hidden{display:none!important}
+.profile-chip{display:inline-flex;align-items:center;gap:9px;padding:6px 15px 6px 7px!important;color:var(--text)!important;font-weight:600}
+.profile-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(88,101,242,.55);background:rgba(88,101,242,.18)}
+.avatar-fallback{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#5865F2,#e11d48);border:2px solid rgba(88,101,242,.55);flex:none}
+.profile-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar-img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(88,101,242,.55)}
+/* custom error pages */
+.error-page{flex:1;display:grid;place-items:center;text-align:center;padding:32px 0 56px}
+.error-code{font-size:clamp(84px,16vw,150px);font-weight:800;letter-spacing:.04em;line-height:1;margin:0;
+  background:linear-gradient(180deg,#fff,rgba(255,255,255,.25));-webkit-background-clip:text;background-clip:text;color:transparent}
+.error-icon{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;font-size:30px;color:var(--accent2);background:var(--accent-soft);border:1px solid rgba(244,63,94,.25)}
+.error-page h1{font-size:clamp(24px,4vw,34px);margin:14px 0 8px}
+.error-page p{max-width:480px;margin:0 auto}
+.error-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 @media(max-width:900px){.nav-links a{padding:8px 10px}.container{padding-left:20px;padding-right:20px}.hero-inner{padding:40px 28px}}
 @media(max-width:768px){
  body{padding-top:96px}

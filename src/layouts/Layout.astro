@@ -29,7 +29,8 @@ const isActive = (href: string) => path === href || path === href + "/";
     <nav class="nav-links" id="nav-links">
       <a href="/lookup/" class:list={{ active: isActive("/lookup") }}><i class="bi bi-search" aria-hidden="true"></i>Public lookup</a>
       <a href="/docs/" class:list={{ active: isActive("/docs") }}><i class="bi bi-book" aria-hidden="true"></i>Docs</a>
-      <a href="/login/" class:list={{ active: isActive("/login") }}><i class="bi bi-person" aria-hidden="true"></i>Sign in</a>
+      <a href="/login/" id="nav-signin" class:list={{ active: isActive("/login") }}><i class="bi bi-person" aria-hidden="true"></i>Sign in</a>
+      <span id="nav-profile-slot"></span>
       <a href="/panel/" class:list={{ active: path.startsWith("/panel") }}><i class="bi bi-grid" aria-hidden="true"></i>My profile</a>
     </nav>
   </header>
@@ -48,6 +49,29 @@ const isActive = (href: string) => path === href || path === href + "/";
     nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
       nav.classList.remove("open"); btn?.setAttribute("aria-expanded", "false");
     }));
+
+    // If logged in (Discord session cookie), swap "Sign in" for avatar + name -> /panel/
+    (async () => {
+      try {
+        const res = await fetch(`${window.BANORA_API_URL ?? ""}/v1/me`, { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data.user;
+        document.getElementById("nav-signin")?.remove();
+        const slot = document.getElementById("nav-profile-slot");
+        if (!slot || !user) return;
+        const a = document.createElement("a");
+        a.href = "/panel/";
+        a.className = "profile-chip";
+        a.title = user.name;
+        const avatar = user.avatarUrl
+          ? `<img src="${user.avatarUrl}" alt="" referrerpolicy="no-referrer" />`
+          : `<span class="avatar-fallback" aria-hidden="true">${(user.name || "?").trim().charAt(0).toUpperCase()}</span>`;
+        const safeName = String(user.name ?? "").replace(/[<>&"']/g, "");
+        a.innerHTML = `${avatar}<span class="profile-name">${safeName}</span>`;
+        slot.replaceWith(a);
+      } catch { /* offline / not logged in: keep Sign in */ }
+    })();
   </script>
 </body>
 </html>

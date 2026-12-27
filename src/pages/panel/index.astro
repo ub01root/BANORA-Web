@@ -10,7 +10,7 @@ import Layout from "../../layouts/Layout.astro";
   <p id="loading">Loading your profile…</p>
   <div id="app" class="hidden">
     <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-      <span class="icon-box" style="width:52px;height:52px;color:#8b9cf9;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.35);font-size:25px"><i class="bi bi-discord" aria-hidden="true"></i></span>
+      <span id="user-avatar" class="icon-box" style="width:52px;height:52px;color:#8b9cf9;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.35);font-size:25px;border-radius:50%;overflow:hidden"><i class="bi bi-discord" aria-hidden="true"></i></span>
       <div style="flex:1;min-width:200px">
         <strong style="font-size:18px" id="user-name"></strong>
         <div style="color:var(--muted);font-size:13px" id="user-meta"></div>
@@ -69,6 +69,9 @@ import Layout from "../../layouts/Layout.astro";
 
   function render(status) {
     $("user-name").textContent = status.user.name;
+    if (status.user.avatarUrl) {
+      $("user-avatar").innerHTML = `<img class="avatar-img" style="width:52px;height:52px" src="${esc(status.user.avatarUrl)}" alt="" referrerpolicy="no-referrer" />`;
+    }
     $("user-meta").textContent = `Discord ID: ${status.user.discordId ?? "—"}${status.user.email ? " · " + status.user.email : ""}`;
     const profiles = status.profiles;
     const clean = profiles.every((p) => !p.banned && !p.blacklisted);
