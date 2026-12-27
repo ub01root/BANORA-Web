@@ -1,16 +1,16 @@
----
+﻿---
 import Layout from "../../layouts/Layout.astro";
 ---
-<Layout title="My profile — BANORA" description="Your BANORA status: linked identities, bans and blacklists, with appeals.">
+<Layout title="My profile â€” BANORA" description="Your BANORA status: linked identities, bans and blacklists, with appeals.">
   <div class="section-head" style="margin-top:8px">
     <span class="icon-box"><i class="bi bi-person" aria-hidden="true"></i></span>
     <h1 style="font-size:30px;margin:0">My profile</h1>
   </div>
 
-  <p id="loading">Loading your profile…</p>
+  <p id="loading">Loading your profileâ€¦</p>
   <div id="app" class="hidden">
     <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-      <span id="user-avatar" class="icon-box" style="width:52px;height:52px;color:#8b9cf9;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.35);font-size:25px;border-radius:50%;overflow:hidden"><i class="bi bi-discord" aria-hidden="true"></i></span>
+      <span id="user-avatar" class="icon-box" style="width:52px;height:52px;color:#c4b5fd;background:rgba(124,58,237,.14);border-color:rgba(124,58,237,.35);font-size:25px;border-radius:50%;overflow:hidden"><i class="bi bi-discord" aria-hidden="true"></i></span>
       <div style="flex:1;min-width:200px">
         <strong style="font-size:18px" id="user-name"></strong>
         <div style="color:var(--muted);font-size:13px" id="user-meta"></div>
@@ -33,7 +33,7 @@ import Layout from "../../layouts/Layout.astro";
     <div id="profiles"></div>
     <p style="font-size:13px;margin-top:32px">
       BANORA's website is only for checking your status and appealing. Servers and communities manage moderation
-      through the BANORA developer API — that's what keeps records accurate and auditable.
+      through the BANORA developer API â€” that's what keeps records accurate and auditable.
     </p>
   </div>
 </Layout>
@@ -72,7 +72,7 @@ import Layout from "../../layouts/Layout.astro";
     if (status.user.avatarUrl) {
       $("user-avatar").innerHTML = `<img class="avatar-img" style="width:52px;height:52px" src="${esc(status.user.avatarUrl)}" alt="" referrerpolicy="no-referrer" />`;
     }
-    $("user-meta").textContent = `Discord ID: ${status.user.discordId ?? "—"}${status.user.email ? " · " + status.user.email : ""}`;
+    $("user-meta").textContent = `Discord ID: ${status.user.discordId ?? "â€”"}${status.user.email ? " Â· " + status.user.email : ""}`;
     const profiles = status.profiles;
     const clean = profiles.every((p) => !p.banned && !p.blacklisted);
     const overall = $("overall-status");
@@ -108,7 +108,7 @@ import Layout from "../../layouts/Layout.astro";
       try {
         await api(`/v1/bans/${btn.dataset.appealSubmit}/appeals`, { method: "POST", body: JSON.stringify({ reason }) });
         box.classList.add("hidden");
-        showNotice("Appeal submitted. It will be reviewed by the banning organization / BANORA staff — your ban stays in place until a decision is made.");
+        showNotice("Appeal submitted. It will be reviewed by the banning organization / BANORA staff â€” your ban stays in place until a decision is made.");
       } catch (e) { showError(e.message); }
     }));
   }
@@ -141,3 +141,4 @@ import Layout from "../../layouts/Layout.astro";
     location.href = "/";
   });
 </script>
+

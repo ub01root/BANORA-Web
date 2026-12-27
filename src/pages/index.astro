@@ -1,11 +1,11 @@
----
+﻿---
 import Layout from "../layouts/Layout.astro";
 const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const features = [
   { icon: "bi-slash-circle", title: "Global bans & blacklists", text: "Shared, auditable moderation records across connected communities." },
   { icon: "bi-flag", title: "Secure reporting", text: "Reports stay hidden until reviewed locally and approved by BANORA staff." },
   { icon: "bi-scale", title: "Appeals", text: "Structured, human-reviewed appeals tied to the original record." },
-  { icon: "bi-eye", title: "Public profiles", text: "Only public status is visible — never evidence, notes or reporters." },
+  { icon: "bi-eye", title: "Public profiles", text: "Only public status is visible â€” never evidence, notes or reporters." },
 ];
 ---
 <Layout>
@@ -14,7 +14,7 @@ const features = [
     <div class="hero-inner">
       <p class="eyebrow"><span class="dot"></span> Global Moderation Network</p>
       <h1>BANORA</h1>
-      <p class="lede">One moderation infrastructure for Minecraft servers, Discord communities and future platforms — global bans, blacklists, secure reporting and appeals, without exposing private evidence.</p>
+      <p class="lede">One moderation infrastructure for Minecraft servers, Discord communities and future platforms â€” global bans, blacklists, secure reporting and appeals, without exposing private evidence.</p>
       <div class="hero-cta">
         <a class="btn-primary btn-discord" href={`${apiBase}/v1/auth/discord/login`}><i class="bi bi-discord" aria-hidden="true"></i> Continue with Discord</a>
         <a class="btn-ghost" href="/lookup/"><i class="bi bi-search" aria-hidden="true"></i> Check a moderation record</a>
@@ -64,7 +64,7 @@ const features = [
         const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
         if (d2 < LINK * LINK) { ctx.strokeStyle = `rgba(148,163,184,${(1 - Math.sqrt(d2) / LINK) * 0.16})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
-      for (const n of nodes) { ctx.fillStyle = n.accent ? "rgba(244,63,94,0.85)" : "rgba(203,213,225,0.55)"; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill(); }
+      for (const n of nodes) { ctx.fillStyle = n.accent ? "rgba(167,139,250,0.9)" : "rgba(203,213,225,0.55)"; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill(); }
     };
     const loop = () => { if (!document.hidden) draw(); raf = requestAnimationFrame(loop); };
     resize();
@@ -73,3 +73,4 @@ const features = [
     addEventListener("pagehide", () => cancelAnimationFrame(raf), { once: true });
   })();
 </script>
+

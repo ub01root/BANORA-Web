@@ -1,4 +1,4 @@
----
+﻿---
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import ApiEndpoint from "../../components/ApiEndpoint.astro";
 
@@ -53,7 +53,7 @@ const sections = [
 
   <section id="public">
     <h2><span class="icon-box"><i class="bi bi-globe2" aria-hidden="true"></i></span>Public lookup</h2>
-    <p>Check whether a subject has an active moderation record. Returns <strong style="color:var(--text)">public status only</strong> — no evidence, no reporter, no internal notes.</p>
+    <p>Check whether a subject has an active moderation record. Returns <strong style="color:var(--text)">public status only</strong> â€” no evidence, no reporter, no internal notes.</p>
 
     <ApiEndpoint method="GET" path="/v1/public/lookup?subjectType=discord|minecraft&subjectId=..." example={`GET /v1/public/lookup?subjectType=minecraft&subjectId=069a79f4-44e9-4726-a5be-fca90e38aaf5\n\n200 OK\n{\n  "subject": { "subjectType": "minecraft", "subjectId": "069a79f4-..." },\n  "banned": false,\n  "blacklisted": false,\n  "records": []\n}`}>
       <p>Public moderation status for a Discord ID or a Minecraft UUID. Safe to show to end users.</p>
@@ -85,7 +85,7 @@ const sections = [
     <h2><span class="icon-box"><i class="bi bi-plug" aria-hidden="true"></i></span>Integrations (API key)</h2>
     <p>For bots, plugins and backends. Authenticate with <code>X-Api-Key: &lt;key&gt;</code>. Keys belong to an organization and have scopes.</p>
 
-    <ApiEndpoint method="POST" path="/v1/organizations/:id/api-keys" note="Session + org permission required. The raw key is returned once — store it safely.">
+    <ApiEndpoint method="POST" path="/v1/organizations/:id/api-keys" note="Session + org permission required. The raw key is returned once â€” store it safely.">
       <p>Create an API key for an organization (scoped).</p>
     </ApiEndpoint>
 
@@ -120,7 +120,7 @@ const sections = [
         </tbody>
       </table>
     </div>
-    <div class="callout blue" style="margin-top:16px"><i class="bi bi-info-circle" style="color:#93c5fd" aria-hidden="true"></i><p>Full request/response shapes are in the server's OpenAPI spec. Use the <a href="/docs/package/" style="color:#fda4af">SDK / plugin</a> so you don't have to hand-roll requests.</p></div>
+    <div class="callout blue" style="margin-top:16px"><i class="bi bi-info-circle" style="color:#93c5fd" aria-hidden="true"></i><p>Full request/response shapes are in the server's OpenAPI spec. Use the <a href="/docs/package/" style="color:#c4b5fd">SDK / plugin</a> so you don't have to hand-roll requests.</p></div>
   </section>
 
   <section id="errors">
@@ -135,10 +135,11 @@ const sections = [
           <tr><td><code>403</code></td><td>Forbidden (missing permission/scope)</td></tr>
           <tr><td><code>404</code></td><td>Not found</td></tr>
           <tr><td><code>409</code></td><td>Conflict (duplicate / invalid state)</td></tr>
-          <tr><td><code>429</code></td><td>Rate limited — slow down and retry</td></tr>
+          <tr><td><code>429</code></td><td>Rate limited â€” slow down and retry</td></tr>
           <tr><td><code>500</code></td><td>Server error</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 </DocsLayout>
+
