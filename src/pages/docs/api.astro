@@ -76,6 +76,10 @@ const sections = [
       <p>Link a Minecraft UUID to your BANORA profile so your status/appeals can resolve it.</p>
     </ApiEndpoint>
 
+    <ApiEndpoint method="POST" path="/v1/me/reports" note="Requires a Discord session. The report is created as pending review (never public, never auto-published).">
+      <p>Submit a report from the web platform.</p>
+    </ApiEndpoint>
+
     <ApiEndpoint method="POST" path="/v1/bans/:banId/appeals" note="Requires a session. The signed-in user can appeal their own active record.">
       <p>Submit an appeal for a ban/record you own.</p>
     </ApiEndpoint>

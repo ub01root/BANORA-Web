@@ -1,38 +1,167 @@
----
+﻿---
 import Layout from "../layouts/Layout.astro";
 const apiBase = (import.meta.env.PUBLIC_API_URL ?? "").replace(/\/$/, "");
 ---
-<Layout title="Report — BANORA" description="How to report a player or user to the BANORA network.">
+<Layout title="Report — BANORA" description="Report a player or user to the BANORA network.">
   <section class="section" style="padding-top:34px;max-width:860px">
     <p class="eyebrow"><span class="dot"></span> Secure reporting</p>
     <h1 style="font-size:clamp(30px,4.6vw,48px);margin:10px 0 12px">Report a user</h1>
-    <p style="max-width:700px;font-size:16px">Reports help keep communities safe. BANORA reports are reviewed by humans and are <strong style="color:var(--text)">never made public</strong> and never auto-published.</p>
+    <p style="max-width:700px;font-size:16px">Reports are reviewed by humans and are <strong style="color:var(--text)">never made public</strong> and never auto-published. Sign in with Discord to submit a report.</p>
+
+    <div id="report-auth" class="notice" style="margin-top:22px">
+      <p style="margin:0"><i class="bi bi-discord" style="color:#8b9cf9" aria-hidden="true"></i> You need to sign in before submitting a report.</p>
+      <div style="margin-top:12px"><a class="btn-primary btn-discord" href={`${apiBase}/v1/auth/discord/login`}><i class="bi bi-discord" aria-hidden="true"></i> Sign in with Discord</a></div>
+    </div>
+
+    <form id="report-form" class="panel-card" style="margin-top:22px;display:none">
+      <div class="field-row">
+        <label class="field">
+          <span>Organization</span>
+          <select id="org" required><option value="">Loading organizations...</option></select>
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="category" required><option value="">Loading categories...</option></select>
+        </label>
+      </div>
+      <div class="field-row" style="margin-top:14px">
+        <label class="field">
+          <span>Platform</span>
+          <select id="platform" required>
+            <option value="minecraft">Minecraft</option>
+            <option value="discord">Discord</option>
+          </select>
+        </label>
+        <label class="field">
+          <span id="id-label">Minecraft UUID</span>
+          <input id="platformUserId" required maxlength="128" placeholder="069a79f4-44e9-4726-a5be-fca90e38aaf5" />
+        </label>
+      </div>
+      <label class="field" style="margin-top:14px">
+        <span>Username (optional)</span>
+        <input id="username" maxlength="64" placeholder="Player or Discord name" />
+      </label>
+      <label class="field" style="margin-top:14px">
+        <span>What happened?</span>
+        <textarea id="summary" required minlength="10" maxlength="5000" rows="6" placeholder="Describe what happened. Include dates, server/context, and what evidence exists. Do not include passwords or private tokens."></textarea>
+      </label>
+      <p id="report-error" class="error" style="display:none;margin-top:12px"></p>
+      <p id="report-ok" class="notice" style="display:none;margin-top:12px"></p>
+      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button type="submit" class="btn-primary" id="report-submit"><i class="bi bi-flag" aria-hidden="true"></i> Submit report</button>
+        <span style="color:var(--faint);font-size:13px">Reports go to local review first, then BANORA staff review.</span>
+      </div>
+    </form>
 
     <div class="grid" style="margin-top:28px">
       <div class="card">
-        <span class="feature-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
-        <h3>From a Minecraft server</h3>
-        <p>If the server uses the BANORA plugin, reports are submitted through the server's integration (with your evidence). Ask the server staff which command or channel to use.</p>
-      </div>
-      <div class="card">
-        <span class="feature-icon"><i class="bi bi-discord" aria-hidden="true"></i></span>
-        <h3>From a Discord community</h3>
-        <p>Discord communities connected to BANORA handle reports through their own bot/integration. Use the community's report channel or command.</p>
-      </div>
-      <div class="card">
         <span class="feature-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
-        <h3>What happens next</h3>
-        <p>Your report goes to local moderators first, then (when escalated) to BANORA staff. Evidence stays private. Submitting a report does not guarantee action.</p>
+        <h3>Private by default</h3>
+        <p>Reports and evidence are not public. Only approved moderation outcomes become visible as public status.</p>
       </div>
-    </div>
-
-    <div class="notice" style="margin-top:22px">
-      <p style="margin:0"><i class="bi bi-info-circle" style="color:var(--accent2)" aria-hidden="true"></i> <strong style="color:var(--text)">For developers:</strong> you can submit reports server-side via the API (<code>POST /v1/integrations/reports</code>) with an org API key. See the <a href="/docs/api/#integrations" style="color:var(--accent2)">API docs</a>.</p>
-    </div>
-
-    <div class="hero-cta" style="margin-top:26px">
-      <a class="btn-primary" href="/lookup/"><i class="bi bi-search" aria-hidden="true"></i> Check a record</a>
-      <a class="btn-ghost" href="/docs/#reports-appeals"><i class="bi bi-book" aria-hidden="true"></i> How reports work</a>
+      <div class="card">
+        <span class="feature-icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+        <h3>Human review</h3>
+        <p>Submitting a report does not guarantee action. Moderators review the context and evidence before any decision.</p>
+      </div>
+      <div class="card">
+        <span class="feature-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+        <h3>Be accurate</h3>
+        <p>False or abusive reports may be ignored or actioned. Only report real issues with clear context.</p>
+      </div>
     </div>
   </section>
+
+  <script is:inline>
+    (async () => {
+      const api = window.BANORA_API_URL ?? "";
+      const auth = document.getElementById("report-auth");
+      const form = document.getElementById("report-form");
+      const orgSel = document.getElementById("org");
+      const catSel = document.getElementById("category");
+      const platform = document.getElementById("platform");
+      const idLabel = document.getElementById("id-label");
+      const idInput = document.getElementById("platformUserId");
+      const err = document.getElementById("report-error");
+      const ok = document.getElementById("report-ok");
+      const submit = document.getElementById("report-submit");
+
+      platform.addEventListener("change", () => {
+        const mc = platform.value === "minecraft";
+        idLabel.textContent = mc ? "Minecraft UUID" : "Discord user ID";
+        idInput.placeholder = mc ? "069a79f4-44e9-4726-a5be-fca90e38aaf5" : "123456789012345678";
+      });
+
+      async function j(res) { const t = await res.text(); try { return JSON.parse(t); } catch { return { raw: t }; } }
+
+      try {
+        const me = await fetch(`${api}/v1/me`, { credentials: "include" });
+        if (!me.ok) return; // keep sign-in CTA
+        auth.style.display = "none";
+        form.style.display = "block";
+
+        const [orgRes, catRes] = await Promise.all([
+          fetch(`${api}/v1/public/organizations`),
+          fetch(`${api}/v1/report-categories`),
+        ]);
+        const orgData = await j(orgRes);
+        const catData = await j(catRes);
+        const orgs = orgData.organizations ?? [];
+        const cats = catData.categories ?? [];
+
+        orgSel.innerHTML = orgs.length ? '<option value="">Select an organization</option>' : '<option value="">No organizations available</option>';
+        for (const o of orgs) {
+          const opt = document.createElement("option");
+          opt.value = o.id; opt.textContent = o.name;
+          orgSel.appendChild(opt);
+        }
+        if (orgs.length === 1) orgSel.value = orgs[0].id;
+
+        catSel.innerHTML = cats.length ? '<option value="">Select a category</option>' : '<option value="">No categories available</option>';
+        for (const c of cats) {
+          const opt = document.createElement("option");
+          opt.value = c.slug; opt.textContent = c.displayName || c.slug;
+          catSel.appendChild(opt);
+        }
+      } catch {
+        // leave sign-in CTA; network issue
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err.style.display = "none"; ok.style.display = "none";
+        submit.disabled = true;
+        try {
+          const res = await fetch(`${api}/v1/me/reports`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              organizationId: orgSel.value,
+              platform: platform.value,
+              platformUserId: idInput.value.trim(),
+              username: document.getElementById("username").value.trim() || undefined,
+              category: catSel.value,
+              summary: document.getElementById("summary").value.trim(),
+            }),
+          });
+          const data = await j(res);
+          if (!res.ok) {
+            err.textContent = data?.error?.message || data?.message || "Could not submit the report.";
+            err.style.display = "block";
+            return;
+          }
+          form.reset();
+          platform.dispatchEvent(new Event("change"));
+          ok.innerHTML = `<i class="bi bi-check-circle" aria-hidden="true"></i> Report submitted (status: <strong>${(data.report?.status || "pending").replaceAll("_"," ")}</strong>). It will stay private until reviewed.`;
+          ok.style.display = "block";
+        } catch (e) {
+          err.textContent = "Network error. Please try again.";
+          err.style.display = "block";
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    })();
+  </script>
 </Layout>
